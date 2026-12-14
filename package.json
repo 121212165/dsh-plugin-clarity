@@ -1,0 +1,25 @@
+{
+  "name": "dsh-plugin-clarity",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "本地优先、边界清晰的低强度心理自助练习 DSH client plugin",
+  "main": "./index.js",
+  "exports": { ".": "./index.js", "./client": "./client.js" },
+  "files": ["index.js", "client.js", "cordis.patch.yml", "README.md", "src", "test"],
+  "scripts": {
+    "check:syntax": "node --check client.js && node --check index.js",
+    "check:manifest": "node test/static/check-manifest.mjs",
+    "test:unit": "node --test test/all.test.mjs",
+    "test:storage": "node --test test/all.test.mjs",
+    "test:host": "node --test test/all.test.mjs",
+    "test": "npm run check:syntax && npm run check:manifest && node test/manual-check.mjs",
+    "check:pack": "node test/pack/check-pack.mjs",
+    "check": "npm test && npm run check:pack"
+  },
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" },
+    "client": { "platform": "web", "immediately": true, "inject": ["@deepseek-ai/dsh-client-ui-conversation", "@deepseek-ai/dsh-client-locale"] },
+    "catalog": { "category": "个人成长", "blurb": "本地优先的低强度自助练习与个人体验记录", "entries": "可选练习、来源边界、可删除的本地体验记录" }
+  }
+}

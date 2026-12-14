@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
+const raw = execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: root, encoding: 'utf8', windowsHide: true });
+const report = JSON.parse(raw);
+const files = report[0].files.map(file => file.path);
+for (const required of ['package.json','index.js','client.js','cordis.patch.yml','README.md']) assert.ok(files.includes(required), `missing ${required}`);
+assert.ok(!files.some(file => file.includes('.env') || file.includes('node_modules')));
+console.log(`PASS pack check: ${files.length} files`);
