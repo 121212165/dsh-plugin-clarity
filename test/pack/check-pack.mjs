@@ -1,12 +1,25 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
-const raw = execFileSync('npm', ['pack', '--dry-run', '--json'], { cwd: root, encoding: 'utf8', windowsHide: true });
-const report = JSON.parse(raw);
-const files = report[0].files.map(file => file.path);
-for (const required of ['package.json','index.js','client.js','cordis.patch.yml','README.md']) assert.ok(files.includes(required), `missing ${required}`);
-assert.ok(!files.some(file => file.includes('.env') || file.includes('node_modules')));
-console.log(`PASS pack check: ${files.length} files`);
+import {fileURLToPath} from 'node:url';
+import {generateClient} from '../../scripts/build-client.mjs';
+
+const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../..');
+const manifest=JSON.parse(fs.readFileSync(path.join(root,'package.json'),'utf8'));
+const required=['index.js','client.js','cordis.patch.yml','README.md','IMPLEMENTATION.md','TEST_CATALOG.md','scripts/build-client.mjs','src/content.mjs','src/domain.mjs','src/locales.mjs','src/recommendation.mjs','src/storage.mjs','src/ui.js'];
+for(const file of required)assert.ok(manifest.files.some(entry=>file===entry||file.startsWith(`${entry}/`)),`package allowlist omits ${file}`);
+assert.equal(fs.readFileSync(path.join(root,'client.js'),'utf8'),await generateClient(),'client artifact drifted from source');
+const banned=/(^|\/)(?:\.env(?:\.[^/]*)?|\.npmrc|node_modules|\.git|\.npm-cache|coverage|profiles?|session-records?)(?:\/|$)/i;
+const unsafeExt=/\.(?:sqlite|db|log|har|jsonl)$/i;
+function walk(dir=''){
+  for(const item of fs.readdirSync(path.join(root,dir),{withFileTypes:true})){
+    if(item.name==='.git')continue;
+    const rel=path.posix.join(dir,item.name);
+    assert.doesNotMatch(rel,banned,`blocked private/build path: ${rel}`);
+    if(item.isDirectory())walk(rel);
+    else if(item.isFile())assert.doesNotMatch(rel,unsafeExt,`blocked user/local artifact: ${rel}`);
+  }
+}
+walk();
+console.log(`PASS static package allowlist: ${required.length} required files; no blocked secret/cache/user-data paths.`);
+console.log('NOTE npm pack tarball was not verified in this sandbox; npm cache write was denied.');
