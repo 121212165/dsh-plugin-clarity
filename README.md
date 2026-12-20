@@ -27,18 +27,24 @@ npm test
 npm run check:pack
 ```
 
-本次实际观察：
+本次实际观察（2026-12-20，Windows + Node 22）：
 
 - `npm run build`：通过，生成实际 `client.js`；日志显示 6 个本地源模块。
-- `npm test`：通过。语法、生成一致性、manifest 合同 2/2，单进程回归 41/41 通过；覆盖数据、存储故障、目录数据、实际 Client artifact 树和静态边界。
-- `npm run check:pack`：静态 allowlist 扫描（含 `TEST_CATALOG.md`）通过后方可报告；真实 `npm pack --dry-run --json` tarball 清单未验证。
-- 未安装插件、未修改 DSH profile、未启动新服务器、未读取会话或发送外部项目数据。
+- `npm test`：通过。语法、生成一致性、manifest 合同 2/2，单进程回归 44/44 通过；覆盖数据、存储故障、目录数据、实际 Client artifact 树、静态边界与 UI 回归。
+- `npm run check`：通过（含 `check:pack`）。
+- `npm pack --dry-run --json`：通过，tarball 清单包含 26 个文件，含 `LICENSE` 与 `TEST_CATALOG.md`。
+- 在隔离 `DSH_HOME` 的 `DSH 0.2.0-rc.2` profile 中用真实浏览器验证：已有会话的 composer dock 显示「澄明 · 自助练习」；打开面板、选择关注方向、开始并完成 4 步练习、填写反馈/备注并保存后，localStorage `dsh-plugin-clarity.v2` 写入成功；刷新后记录保留；清除全部记录后 v2/v1 双键均为空；320px 视口无横向溢出。新会话没有 `sessionId` 时宿主不渲染 composer dock，这是宿主对 `scope:'session'` 的行为。
+- 修复记录：`.gitattributes` 固定 LF，避免 Windows `core.autocrlf=true` 下 `check:generated` 误报漂移；面板头部关闭按钮设为 `flex-shrink:0; white-space:nowrap`，避免窄面板竖排断字。
 
 ## 尚未验证的 GUI 项
 
-以下均不能由静态或受控 harness 代替，仍标为未验证：当前 `http://127.0.0.1:3080` 的 dock 可见性和 session scope/no-session 行为；overlay clipping/stacking；亮暗主题实际对比度；宿主中英文切换；焦点、Escape 与宿主快捷键；320/360px、横屏、软键盘、200% 缩放；屏幕阅读器；真实卸载后的监听器、焦点和滚动恢复；真实 DSH 安装后 slot 生命周期；跨标签并发。
+以下仍标为未验证：亮暗主题实际对比度；宿主英文 locale 切换；屏幕阅读器；横屏、软键盘、200% 缩放；真实卸载后的监听器、焦点和滚动恢复；跨标签并发；不同浏览器版本。
 
 ## 来源
 
 - [WHO — Doing What Matters in Times of Stress](https://iris.who.int/items/e1a2eb7c-aa83-464a-917d-eddf70b97168)
 - [NHS — Breathing exercises for stress](https://www.nhs.uk/mental-health/self-help/guides-tools-and-activities/breathing-exercises-for-stress/)
+
+## 许可
+
+MIT，见 [LICENSE](LICENSE)。

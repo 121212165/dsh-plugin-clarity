@@ -1,0 +1,2 @@
+# Keep text files LF on every OS; scripts/build-client.mjs compares exact source text.
+* text=auto eol=lf

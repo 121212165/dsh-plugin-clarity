@@ -18,9 +18,15 @@ test('client remains a single ModuleLoader artifact', () => {
 
 test('manifest has matching web client and package files', () => {
   assert.equal(manifest.name, 'dsh-plugin-clarity');
+  assert.equal(manifest.license, 'MIT');
+  assert.equal(manifest.repository.url, 'https://github.com/121212165/dsh-plugin-clarity.git');
+  assert.equal(manifest.private, undefined);
   assert.equal(manifest.dsh.client.platform, 'web');
   assert.equal(manifest.dsh.client.immediately, true);
   assert.ok(manifest.dsh.client.inject.includes('@deepseek-ai/dsh-client-ui-conversation'));
   assert.ok(manifest.dsh.client.inject.includes('@deepseek-ai/dsh-client-locale'));
-  for (const file of ['index.js', 'client.js', 'cordis.patch.yml', 'README.md']) assert.ok(manifest.files.includes(file));
+  for (const file of ['index.js', 'client.js', 'cordis.patch.yml', 'README.md', 'LICENSE']) {
+    assert.ok(manifest.files.includes(file));
+    assert.ok(fs.existsSync(path.join(root, file)), `missing package file: ${file}`);
+  }
 });

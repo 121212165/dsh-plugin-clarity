@@ -9,6 +9,7 @@ function createUI(React) {
 .cl-panel::backdrop{background:color-mix(in srgb,var(--dsw-alias-bg-base) 75%,transparent)}
 .cl-panel{position:fixed;inset:0 0 0 auto;margin:0 0 0 auto;padding:0;max-width:100vw;width:min(32rem,100vw);height:100dvh;max-height:100dvh;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--dsw-alias-border-l1);box-sizing:border-box}
 .cl-head{display:flex;align-items:start;gap:12px;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top)) 16px 12px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.cl-head>button{flex-shrink:0;white-space:nowrap}
 .cl-head h1{font-size:1rem;margin:0}.cl-head p{font-size:.8rem;margin:6px 0;color:var(--dsw-alias-label-secondary)}
 .cl-nav{display:flex;gap:8px;overflow:auto;padding:8px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);flex-shrink:0}.cl-nav button{white-space:nowrap}
 .cl-panel button[aria-pressed="true"],.cl-nav button[aria-current]{background:var(--dsw-alias-bg-layer-1);border-color:var(--dsw-alias-label-secondary)}
